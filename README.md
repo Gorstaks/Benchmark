@@ -1,4 +1,4 @@
-# Gorstak Benchmark v0.0.5
+﻿# Gorstak Benchmark v0.0.5
 
 > .NET Framework 4.8 WinForms system benchmark with integrated health analysis. Dark-themed GUI with pie charts, bottleneck detection, system event log scanning, and screenshot export. 413 KB, no runtime install needed.
 
@@ -36,7 +36,7 @@ build.bat
 
 Output: `releases\0.0.5\Benchmark.exe` (413 KB)
 
-Or just download from [Releases](https://github.com/CroatiaSecurity/Benchmark/releases).
+Or just download from [Releases](https://github.com/Gorstaks/Benchmark/releases).
 
 ---
 
@@ -77,3 +77,10 @@ Provided "AS IS" without warranties of any kind.
 <p align="center">
   <sub>Built by <strong>Gorstak</strong></sub>
 </p>
+
+## Release and build dependencies
+
+- **Dependencies:** Windows and the .NET Framework 4.8 compiler (`csc.exe`); no third-party package restore is required.
+- **Version:** update the `VERSION` value in `build.bat`.
+- **Build:** run `build.bat` from the repository root; the executable is emitted under `releases\<version>`.
+- **Publish manually:** authenticate `gh` with `gh auth login`, then run `gh release create v<VERSION> <path-to-Benchmark.exe> --title "Benchmark <VERSION>" --generate-notes`; alternatively create the tag/release in GitHub and upload the executable. Pushing code does not build or publish a release.
