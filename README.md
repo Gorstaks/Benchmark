@@ -1,4 +1,4 @@
-﻿# Gorstak Benchmark v0.0.5
+# Gorstak Benchmark v0.0.5
 
 > .NET Framework 4.8 WinForms system benchmark with integrated health analysis. Dark-themed GUI with pie charts, bottleneck detection, system event log scanning, and screenshot export. 413 KB, no runtime install needed.
 
@@ -69,7 +69,7 @@ Calibrated so a high-end system (Core Ultra 7 265KF / RTX 5070 / 32GB DDR5-7200 
 
 ## License & Disclaimer
 
-This project is intended for authorized defensive, administrative, research, or educational use only.
+The MIT license governs use of this project. Run benchmarks on computers you are authorized to test.
 Provided "AS IS" without warranties of any kind.
 
 ---
@@ -84,3 +84,7 @@ Provided "AS IS" without warranties of any kind.
 - **Version:** update the `VERSION` value in `build.bat`.
 - **Build:** run `build.bat` from the repository root; the executable is emitted under `releases\<version>`.
 - **Publish manually:** authenticate `gh` with `gh auth login`, then run `gh release create v<VERSION> <path-to-Benchmark.exe> --title "Benchmark <VERSION>" --generate-notes`; alternatively create the tag/release in GitHub and upload the executable. Pushing code does not build or publish a release.
+
+## Code signing policy
+
+Original project code is available under the [MIT license](LICENSE). Third-party components and artwork retain their own terms. See the [Code signing policy](SIGNING.md) for the proposed signing process, privacy information and removal instructions. No application has been submitted by this workflow. Existing downloads have not been signed through this workflow.
