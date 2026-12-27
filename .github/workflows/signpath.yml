@@ -30,7 +30,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          if (Test-Path 'releases/0.0.5/Benchmark.exe') { throw 'Prebuilt input rejected' }
+          if (Test-Path 'releases/0.0.6/Benchmark.exe') { throw 'Prebuilt input rejected' }
           ./build.bat
           if ($LASTEXITCODE) { throw 'Build failed' }
       - name: Validate release metadata and artifact policy
@@ -39,10 +39,10 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           if (!(Test-Path LICENSE)) { throw 'Missing license' }
-          $exe = Get-Item -LiteralPath 'releases/0.0.5/Benchmark.exe'
+          $exe = Get-Item -LiteralPath 'releases/0.0.6/Benchmark.exe'
           $info = $exe.VersionInfo
           $version = $info.ProductVersion
-          if ($info.ProductName -cne 'Benchmark' -or $version -cne '0.0.5') {
+          if ($info.ProductName -cne 'Benchmark' -or $version -cne '0.0.6') {
             throw "Unexpected metadata $($info.ProductName) $version. Review product and version before signing."
           }
           if ((Get-AuthenticodeSignature $exe.FullName).Status -ne 'NotSigned') { throw 'Expected an unsigned input' }
@@ -55,7 +55,7 @@ jobs:
         id: upload
         with:
           name: unsigned-Benchmark
-          path: 'releases/0.0.5/Benchmark.exe'
+          path: 'releases/0.0.6/Benchmark.exe'
           if-no-files-found: error
           retention-days: 7
   sign:

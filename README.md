@@ -2,7 +2,7 @@
 
 Run a set of Windows performance tests, check recent system errors and save a screenshot of the results. Use the same build and similar background load when comparing two runs.
 
-**Build from main for the new GPU test.** The published 0.0.5 executable times CPU math for its GPU score. The source here runs an integer workload on the first working OpenCL GPU, checks sample results and skips unavailable GPUs. Old and new scores cannot be compared. This measures compute throughput, not game frame rates.
+**GPU test changed in 0.0.6.** Versions up to 0.0.5 timed CPU math for the GPU score. From 0.0.6 it runs an integer workload on the first working OpenCL GPU, checks sample results and skips unavailable GPUs. Old and new scores cannot be compared. This measures compute throughput, not game frame rates.
 
 ## What the numbers mean
 
@@ -32,7 +32,7 @@ Requires Windows 10/11 with .NET Framework 4.8 (built-in).
 build.bat
 ```
 
-Output: `releases\0.0.5\Benchmark.exe`
+Output: `releases\0.0.6\Benchmark.exe`
 
 Building overwrites the local executable at that path.
 

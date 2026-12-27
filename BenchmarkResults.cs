@@ -71,7 +71,7 @@ namespace GorstakBenchmark
         {
             double overall = OverallPercent;
             var sb = new StringBuilder();
-            sb.AppendFormat("Gorstak Benchmark v0.0.5 | Overall: {0:N0} ({1}%) | CPU:{2}% GPU:{3} RAM:{4}% Disk:{5}% Net:{6}% | OpenCL: {7} | {8:yyyy-MM-dd}",
+            sb.AppendFormat("Gorstak Benchmark v0.0.6 | Overall: {0:N0} ({1}%) | CPU:{2}% GPU:{3} RAM:{4}% Disk:{5}% Net:{6}% | OpenCL: {7} | {8:yyyy-MM-dd}",
                 OverallScore, overall, Cap(CpuPercent), (GpuScore > 0 ? Cap(GpuPercent) + "%" : "N/A"), Cap(MemoryPercent), Cap(DiskPercent), Cap(NetworkPercent), GpuName, RunDate);
             sb.AppendFormat(" | {0}. {1}", BalanceText, BalanceNote);
 
@@ -142,7 +142,7 @@ h1{color:#6366f1;} h2{color:#a78bfa;margin-top:24px;} .score{font-size:1.2em;fon
 table{width:100%;border-collapse:collapse;} td{padding:8px;border-bottom:1px solid #2a2d3a;}
 .good{color:#22d3ee;} .warning{color:#fbbf24;} .critical{color:#ef4444;} .minor{color:#a78bfa;}
 </style></head><body>");
-            sb.AppendFormat("<h1>Gorstak Benchmark v0.0.5</h1>\r\n");
+            sb.AppendFormat("<h1>Gorstak Benchmark v0.0.6</h1>\r\n");
             sb.AppendFormat("<p><strong>Date:</strong> {0:yyyy-MM-dd HH:mm}</p>\r\n", RunDate);
             sb.AppendFormat("<p><strong>Overall Score:</strong> <span class=\"score\">{0:N0}</span> ({1}%)</p>\r\n", OverallScore, OverallPercent);
             sb.AppendFormat("<p><strong>{0}</strong> {1}</p>\r\n", BalanceText, BalanceNote);
@@ -172,7 +172,7 @@ table{width:100%;border-collapse:collapse;} td{padding:8px;border-bottom:1px sol
                 sb.Append("</ul>\r\n");
             }
 
-            sb.Append("<p><small>Gorstak Benchmark Suite v0.0.5</small></p>\r\n</body></html>");
+            sb.Append("<p><small>Gorstak Benchmark Suite v0.0.6</small></p>\r\n</body></html>");
             return sb.ToString();
         }
 

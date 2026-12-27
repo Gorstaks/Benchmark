@@ -1,6 +1,6 @@
 <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
   <zip-file>
-    <pe-file path="Benchmark.exe" product-name="Benchmark" product-version="0.0.5">
+    <pe-file path="Benchmark.exe" product-name="Benchmark" product-version="0.0.6">
       <authenticode-sign />
     </pe-file>
   </zip-file>
