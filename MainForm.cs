@@ -188,7 +188,7 @@ namespace GorstakBenchmark
             pnlResults.Controls.Add(_lblOverall);
             _lblBottleneck = new Label
             {
-                Text = "OpenCL GPU: \u2014",
+                Text = "CPU/GPU balance: \u2014",
                 Location = new Point(12, 40),
                 AutoSize = true,
                 ForeColor = TextSecondary,
@@ -461,8 +461,8 @@ namespace GorstakBenchmark
             _lastResults = r;
             _lblOverall.Text = string.Format("Overall: {0:N0}  ({1}%)", r.OverallScore, Math.Round(r.OverallPercent, 1));
 
-            _lblBottleneck.Text = "OpenCL GPU: " + r.GpuName;
-            _lblBottleneckSuggestion.Text = "Compute throughput only. Game performance varies.";
+            _lblBottleneck.Text = r.BalanceText;
+            _lblBottleneckSuggestion.Text = "OpenCL: " + r.GpuName + "  |  " + BenchmarkResults.BalanceNote;
             _lblStatus.Text = "Complete. Screenshot includes all results + system analysis.";
 
             _lstScores.Items.Clear();

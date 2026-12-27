@@ -11,6 +11,19 @@ Run a set of Windows performance tests, check recent system errors and save a sc
 - Percentages compare results with the project's reference scores. They are neither hardware utilization nor a percentile among other PCs.
 - The optional event log view highlights recorded hardware errors, driver crashes and reboots. A recent error is a clue to investigate. An empty list cannot rule out a fault.
 
+## CPU/GPU performance balance
+
+The dashboard compares each component with its own reference score. A CPU at 95% and a GPU at 70% are 25 percentage points apart. That counts as a moderate imbalance with the GPU lower.
+
+| Gap in percentage points | Rating |
+| --- | --- |
+| Below 10 | Balanced |
+| 10 to under 20 | Minor imbalance |
+| 20 to under 35 | Moderate imbalance |
+| 35 or more | Significant imbalance |
+
+The lower score flags a possible bottleneck. Check the game or application you care about because the limiting component depends on the workload. If either test is unavailable, the dashboard skips the comparison and JSON reports a null balance.
+
 ## Build & Run
 
 Requires Windows 10/11 with .NET Framework 4.8 (built-in).

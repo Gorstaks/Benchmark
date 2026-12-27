@@ -32,6 +32,34 @@ namespace GorstakBenchmark
         public double OverallPercent { get; set; }
 
 
+        private bool HasBalance { get { return CpuScore > 0 && GpuScore > 0; } }
+        private double GapPoints { get { return Math.Round(Math.Abs(CpuPercent - GpuPercent), 1); } }
+        private string BalanceRating
+        {
+            get
+            {
+                if (GapPoints < 10) return "Balanced";
+                if (GapPoints < 20) return "Minor imbalance";
+                if (GapPoints < 35) return "Moderate imbalance";
+                return "Significant imbalance";
+            }
+        }
+        private string LowerComponent
+        {
+            get { return GapPoints < 10 ? null : (CpuPercent < GpuPercent ? "CPU" : "GPU"); }
+        }
+
+        public string BalanceText
+        {
+            get
+            {
+                if (!HasBalance) return "CPU/GPU balance unavailable";
+                return string.Format("CPU/GPU balance: {0} ({1:N1} pts{2})", BalanceRating, GapPoints,
+                    LowerComponent == null ? "" : ", " + LowerComponent + " lower");
+            }
+        }
+
+        public const string BalanceNote = "Actual bottlenecks depend on the workload.";
         public DateTime RunDate { get; set; }
         public string OsName { get; set; }
 
@@ -45,6 +73,7 @@ namespace GorstakBenchmark
             var sb = new StringBuilder();
             sb.AppendFormat("Gorstak Benchmark v0.0.5 | Overall: {0:N0} ({1}%) | CPU:{2}% GPU:{3} RAM:{4}% Disk:{5}% Net:{6}% | OpenCL: {7} | {8:yyyy-MM-dd}",
                 OverallScore, overall, Cap(CpuPercent), (GpuScore > 0 ? Cap(GpuPercent) + "%" : "N/A"), Cap(MemoryPercent), Cap(DiskPercent), Cap(NetworkPercent), GpuName, RunDate);
+            sb.AppendFormat(" | {0}. {1}", BalanceText, BalanceNote);
 
             if (SystemAnalysis != null)
                 sb.AppendFormat(" | Health: {0}", SystemAnalysis.OverallHealth);
@@ -62,6 +91,10 @@ namespace GorstakBenchmark
             sb.AppendFormat(c, "  \"disk\": {{\"score\": {0}, \"percent\": {1}, \"drive\": \"{2}\"}},\r\n", DiskScore, DiskPercent, EscapeJson(DiskDrive ?? ""));
             if (GpuScore > 0) sb.AppendFormat(c, "  \"gpu\": {{\"score\": {0}, \"percent\": {1}, \"name\": \"{2}\"}},\r\n", GpuScore, GpuPercent, EscapeJson(GpuName ?? ""));
             else sb.Append("  \"gpu\": null,\r\n");
+            if (HasBalance)
+                sb.AppendFormat(c, "  \"balance\": {{\"rating\": \"{0}\", \"gapPoints\": {1}, \"lower\": {2}}},\r\n",
+                    BalanceRating, GapPoints, LowerComponent == null ? "null" : "\"" + LowerComponent + "\"");
+            else sb.Append("  \"balance\": null,\r\n");
             sb.AppendFormat(c, "  \"network\": {{\"score\": {0}, \"percent\": {1}}},\r\n", NetworkScore, NetworkPercent);
             sb.AppendFormat(c, "  \"overall\": {{\"score\": {0}, \"percent\": {1}}},\r\n", OverallScore, OverallPercent);
 
@@ -112,6 +145,7 @@ table{width:100%;border-collapse:collapse;} td{padding:8px;border-bottom:1px sol
             sb.AppendFormat("<h1>Gorstak Benchmark v0.0.5</h1>\r\n");
             sb.AppendFormat("<p><strong>Date:</strong> {0:yyyy-MM-dd HH:mm}</p>\r\n", RunDate);
             sb.AppendFormat("<p><strong>Overall Score:</strong> <span class=\"score\">{0:N0}</span> ({1}%)</p>\r\n", OverallScore, OverallPercent);
+            sb.AppendFormat("<p><strong>{0}</strong> {1}</p>\r\n", BalanceText, BalanceNote);
             sb.Append("<table>\r\n");
             AppendHtmlRow(sb, "CPU", CpuScore, CpuPercent);
             if (GpuScore > 0) AppendHtmlRow(sb, "OpenCL GPU", GpuScore, GpuPercent);
