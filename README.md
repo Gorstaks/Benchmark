@@ -4,6 +4,20 @@ Run a set of Windows performance tests, check recent system errors and save a sc
 
 **GPU test changed in 0.0.6.** Versions up to 0.0.5 timed CPU math for the GPU score. From 0.0.6 it runs an integer workload on the first working OpenCL GPU, checks sample results and skips unavailable GPUs. Old and new scores cannot be compared. This measures compute throughput, not game frame rates.
 
+## Install
+
+Download the latest version from [GitHub Releases](https://github.com/Gorstaks/Benchmark/releases/latest), or install it with a package manager.
+
+```powershell
+# Scoop
+scoop bucket add gorstaks https://github.com/Gorstaks/scoop-bucket
+scoop install gorstaks/benchmark
+```
+
+The Scoop command is `gorstak-benchmark`.
+
+Update with `scoop update gorstaks/benchmark`.
+
 ## What the numbers mean
 
 - The CPU, memory and disk tests time specific operations. Cache state, power settings and background tasks affect the result.
