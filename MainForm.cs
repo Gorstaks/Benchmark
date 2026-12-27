@@ -188,7 +188,7 @@ namespace GorstakBenchmark
             pnlResults.Controls.Add(_lblOverall);
             _lblBottleneck = new Label
             {
-                Text = "Bottleneck: \u2014",
+                Text = "OpenCL GPU: \u2014",
                 Location = new Point(12, 40),
                 AutoSize = true,
                 ForeColor = TextSecondary,
@@ -461,28 +461,13 @@ namespace GorstakBenchmark
             _lastResults = r;
             _lblOverall.Text = string.Format("Overall: {0:N0}  ({1}%)", r.OverallScore, Math.Round(r.OverallPercent, 1));
 
-            bool balanced = (r.BottleneckType.IndexOf("None") >= 0) || (r.BottleneckSeverity < 5);
-            if (balanced)
-            {
-                _lblBottleneck.Text = "No bottleneck \u2014 CPU and GPU balanced.";
-                _lblBottleneckSuggestion.Text = "";
-            }
-            else
-            {
-                _lblBottleneck.Text = string.Format("Bottleneck: {0}  (severity {1})", r.BottleneckType, r.BottleneckSeverity);
-                if (r.BottleneckSeverity >= 15 && r.BottleneckType.IndexOf("CPU") >= 0)
-                    _lblBottleneckSuggestion.Text = "Consider upgrading your CPU for better balance.";
-                else if (r.BottleneckSeverity >= 15 && r.BottleneckType.IndexOf("GPU") >= 0)
-                    _lblBottleneckSuggestion.Text = "Consider upgrading your GPU for better balance.";
-                else
-                    _lblBottleneckSuggestion.Text = "";
-            }
-
+            _lblBottleneck.Text = "OpenCL GPU: " + r.GpuName;
+            _lblBottleneckSuggestion.Text = "Compute throughput only. Game performance varies.";
             _lblStatus.Text = "Complete. Screenshot includes all results + system analysis.";
 
             _lstScores.Items.Clear();
             _lstScores.Items.Add(string.Format("CPU      {0,10:N0}   {1}%", r.CpuScore, Math.Round(r.CpuPercent, 1)));
-            _lstScores.Items.Add(string.Format("GPU      {0,10:N0}   {1}%", r.GpuScore, Math.Round(r.GpuPercent, 1)));
+            _lstScores.Items.Add(r.GpuScore <= 0 ? "GPU      unavailable" : string.Format("GPU      {0,10:N0}   {1}%", r.GpuScore, Math.Round(r.GpuPercent, 1)));
             _lstScores.Items.Add(string.Format("Memory   {0,10:N0}   {1}%", r.MemoryScore, Math.Round(r.MemoryPercent, 1)));
             _lstScores.Items.Add(string.Format("Disk     {0,10:N0}   {1}%", r.DiskScore, Math.Round(r.DiskPercent, 1)));
             if (r.NetworkTested)

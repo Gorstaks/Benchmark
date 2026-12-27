@@ -17,13 +17,13 @@ namespace GorstakBenchmark
          * Intel Core Ultra 7 265KF / RTX 5070 / 32GB DDR5-7200 / 990 EVO Plus.
          * Score = constant / elapsed_seconds, so faster hardware = higher score.
          * These values are set so the reference system scores ~100%.
-         * Network: 545 = 1 Gbit download + ~10ms latency = 100%. */
+         * GPU: millions of xorshift steps per second. */
         private static readonly Dictionary<string, double> ReferenceScores = new Dictionary<string, double>
         {
             { "CPU", 36000000.0 },
             { "Memory", 2030000.0 },
             { "Disk", 3600.0 },
-            { "GPU", 630000.0 },
+            { "GPU", 1900000.0 },
             { "Network", 115.0 }
         };
 
@@ -69,7 +69,7 @@ namespace GorstakBenchmark
             }
 
             CalculateOverall(results);
-            CalculateBottleneck(results);
+
 
             if (IncludeSystemAnalysis)
             {
@@ -237,84 +237,15 @@ namespace GorstakBenchmark
 
         private void RunGpuBenchmark(BenchmarkResults r)
         {
+            r.GpuName = "Unavailable";
             try
             {
-                using (var searcher = new ManagementObjectSearcher("SELECT Name, AdapterRAM, DriverVersion FROM Win32_VideoController"))
-                using (var results = searcher.Get())
-                {
-                    ManagementObject gpu = null;
-                    long bestRam = 0;
-                    foreach (ManagementObject mo in results)
-                    {
-                        long ram = mo["AdapterRAM"] != null ? Convert.ToInt64(Convert.ToUInt32(mo["AdapterRAM"])) : 0;
-                        if (gpu == null || ram > bestRam) { gpu = mo; bestRam = ram; }
-                    }
-                    r.GpuName = (gpu != null && gpu["Name"] != null) ? gpu["Name"].ToString() : "Unknown";
-
-                    // AdapterRAM is uint32 (caps at 4GB). Try registry for accurate VRAM.
-                    long vramBytes = 0;
-                    try
-                    {
-                        using (var classKey = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
-                            @"SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"))
-                        {
-                            if (classKey != null)
-                            {
-                                foreach (string subName in classKey.GetSubKeyNames())
-                                {
-                                    using (var sub = classKey.OpenSubKey(subName))
-                                    {
-                                        if (sub == null) continue;
-                                        var desc = sub.GetValue("DriverDesc") as string;
-                                        if (desc != null && r.GpuName != null && desc.Equals(r.GpuName, StringComparison.OrdinalIgnoreCase))
-                                        {
-                                            var qwMem = sub.GetValue("HardwareInformation.qwMemorySize");
-                                            if (qwMem != null) { vramBytes = Convert.ToInt64(qwMem); break; }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    catch { }
-                    if (vramBytes <= 0 && gpu != null && gpu["AdapterRAM"] != null)
-                        vramBytes = Convert.ToInt64(Convert.ToUInt32(gpu["AdapterRAM"]));
-                    r.GpuVramGB = Math.Round(vramBytes / (1024.0 * 1024 * 1024), 2);
-                }
+                string name;
+                r.GpuScore = GpuTest.Run(out name);
+                r.GpuName = name;
+                r.GpuPercent = Math.Round(r.GpuScore / ReferenceScores["GPU"] * 100, 1);
             }
-            catch { r.GpuName = "Unknown"; }
-
-            const int size = 200;
-            var m1 = new double[size, size];
-            var m2 = new double[size, size];
-            var res = new double[size, size];
-            var rand = new Random();
-
-            for (int i = 0; i < size; i++)
-                for (int j = 0; j < size; j++)
-                {
-                    m1[i, j] = rand.NextDouble();
-                    m2[i, j] = rand.NextDouble();
-                }
-
-            var sw = Stopwatch.StartNew();
-
-            for (int i = 0; i < size; i++)
-                for (int j = 0; j < size; j++)
-                {
-                    double s = 0;
-                    for (int k = 0; k < size; k++)
-                        s += m1[i, k] * m2[k, j];
-                    res[i, j] = s;
-                }
-
-            double computeSum = 0;
-            for (int i = 0; i < 100000; i++)
-                computeSum += Math.Sin(i) * Math.Cos(i) * Math.Tan(i / 100.0 + 1);
-
-            sw.Stop();
-            r.GpuScore = Math.Round(10000.0 / sw.Elapsed.TotalSeconds, 2);
-            r.GpuPercent = Math.Round((r.GpuScore / ReferenceScores["GPU"]) * 100, 1);
+            catch (Exception ex) { Debug.WriteLine(ex.Message); }
         }
 
         private void RunNetworkBenchmark(BenchmarkResults r)
@@ -397,29 +328,11 @@ namespace GorstakBenchmark
         private void CalculateOverall(BenchmarkResults r)
         {
             // Skipped network test is excluded from the average instead of counting as 0.
-            int n = IncludeNetwork ? 5 : 4;
+            int n = 3 + (IncludeNetwork ? 1 : 0) + (r.GpuScore > 0 ? 1 : 0);
             double net = IncludeNetwork ? r.NetworkScore : 0;
             double netPct = IncludeNetwork ? r.NetworkPercent : 0;
             r.OverallScore = Math.Round((r.CpuScore + r.MemoryScore + r.DiskScore + r.GpuScore + net) / n, 2);
             r.OverallPercent = Math.Round((r.CpuPercent + r.MemoryPercent + r.DiskPercent + r.GpuPercent + netPct) / n, 1);
-        }
-
-        private void CalculateBottleneck(BenchmarkResults r)
-        {
-            double cpu = r.CpuPercent;
-            double gpu = r.GpuPercent;
-            double diff = Math.Abs(cpu - gpu);
-            r.BottleneckSeverity = Math.Round(diff, 1);
-
-            if (diff < 5 || (cpu >= 95 && gpu >= 95))
-            {
-                r.BottleneckType = "None (Balanced)";
-                r.BottleneckSeverity = 0;
-            }
-            else if (cpu < gpu)
-                r.BottleneckType = "CPU";
-            else
-                r.BottleneckType = "GPU";
         }
     }
 }

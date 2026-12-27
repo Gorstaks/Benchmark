@@ -21,7 +21,6 @@ namespace GorstakBenchmark
         public double DiskPercent { get; set; }
 
         public string GpuName { get; set; }
-        public double GpuVramGB { get; set; }
         public double GpuScore { get; set; }
         public double GpuPercent { get; set; }
 
@@ -32,8 +31,6 @@ namespace GorstakBenchmark
         public double OverallScore { get; set; }
         public double OverallPercent { get; set; }
 
-        public string BottleneckType { get; set; }
-        public double BottleneckSeverity { get; set; }
 
         public DateTime RunDate { get; set; }
         public string OsName { get; set; }
@@ -44,10 +41,10 @@ namespace GorstakBenchmark
 
         public string GetShareableText()
         {
-            double overall = Cap((Cap(CpuPercent) + Cap(GpuPercent) + Cap(MemoryPercent) + Cap(DiskPercent) + Cap(NetworkPercent)) / 5);
+            double overall = OverallPercent;
             var sb = new StringBuilder();
-            sb.AppendFormat("Gorstak Benchmark v0.0.5 | Overall: {0:N0} ({1}%) | CPU:{2}% GPU:{3}% RAM:{4}% Disk:{5}% Net:{6}% | Bottleneck: {7} ({8:N1}) | {9:yyyy-MM-dd}",
-                OverallScore, overall, Cap(CpuPercent), Cap(GpuPercent), Cap(MemoryPercent), Cap(DiskPercent), Cap(NetworkPercent), BottleneckType, BottleneckSeverity, RunDate);
+            sb.AppendFormat("Gorstak Benchmark v0.0.5 | Overall: {0:N0} ({1}%) | CPU:{2}% GPU:{3} RAM:{4}% Disk:{5}% Net:{6}% | OpenCL: {7} | {8:yyyy-MM-dd}",
+                OverallScore, overall, Cap(CpuPercent), (GpuScore > 0 ? Cap(GpuPercent) + "%" : "N/A"), Cap(MemoryPercent), Cap(DiskPercent), Cap(NetworkPercent), GpuName, RunDate);
 
             if (SystemAnalysis != null)
                 sb.AppendFormat(" | Health: {0}", SystemAnalysis.OverallHealth);
@@ -63,10 +60,10 @@ namespace GorstakBenchmark
             sb.AppendFormat(c, "  \"cpu\": {{\"score\": {0}, \"percent\": {1}, \"name\": \"{2}\"}},\r\n", CpuScore, CpuPercent, EscapeJson(CpuName ?? ""));
             sb.AppendFormat(c, "  \"memory\": {{\"score\": {0}, \"percent\": {1}, \"ramGB\": {2}}},\r\n", MemoryScore, MemoryPercent, TotalRamGB);
             sb.AppendFormat(c, "  \"disk\": {{\"score\": {0}, \"percent\": {1}, \"drive\": \"{2}\"}},\r\n", DiskScore, DiskPercent, EscapeJson(DiskDrive ?? ""));
-            sb.AppendFormat(c, "  \"gpu\": {{\"score\": {0}, \"percent\": {1}, \"name\": \"{2}\", \"vramGB\": {3}}},\r\n", GpuScore, GpuPercent, EscapeJson(GpuName ?? ""), GpuVramGB);
+            if (GpuScore > 0) sb.AppendFormat(c, "  \"gpu\": {{\"score\": {0}, \"percent\": {1}, \"name\": \"{2}\"}},\r\n", GpuScore, GpuPercent, EscapeJson(GpuName ?? ""));
+            else sb.Append("  \"gpu\": null,\r\n");
             sb.AppendFormat(c, "  \"network\": {{\"score\": {0}, \"percent\": {1}}},\r\n", NetworkScore, NetworkPercent);
             sb.AppendFormat(c, "  \"overall\": {{\"score\": {0}, \"percent\": {1}}},\r\n", OverallScore, OverallPercent);
-            sb.AppendFormat(c, "  \"bottleneck\": {{\"type\": \"{0}\", \"severity\": {1}}},\r\n", BottleneckType, BottleneckSeverity);
 
             if (SystemAnalysis != null)
             {
@@ -115,10 +112,10 @@ table{width:100%;border-collapse:collapse;} td{padding:8px;border-bottom:1px sol
             sb.AppendFormat("<h1>Gorstak Benchmark v0.0.5</h1>\r\n");
             sb.AppendFormat("<p><strong>Date:</strong> {0:yyyy-MM-dd HH:mm}</p>\r\n", RunDate);
             sb.AppendFormat("<p><strong>Overall Score:</strong> <span class=\"score\">{0:N0}</span> ({1}%)</p>\r\n", OverallScore, OverallPercent);
-            sb.AppendFormat("<p><strong>Bottleneck:</strong> {0} (Severity: {1:N1})</p>\r\n", BottleneckType, BottleneckSeverity);
             sb.Append("<table>\r\n");
             AppendHtmlRow(sb, "CPU", CpuScore, CpuPercent);
-            AppendHtmlRow(sb, "GPU", GpuScore, GpuPercent);
+            if (GpuScore > 0) AppendHtmlRow(sb, "OpenCL GPU", GpuScore, GpuPercent);
+            else sb.AppendLine("<tr><td>GPU</td><td colspan='2'>Unavailable</td></tr>");
             AppendHtmlRow(sb, "Memory", MemoryScore, MemoryPercent);
             AppendHtmlRow(sb, "Disk", DiskScore, DiskPercent);
             AppendHtmlRow(sb, "Network", NetworkScore, NetworkPercent);

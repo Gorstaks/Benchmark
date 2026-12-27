@@ -20,7 +20,7 @@ if not exist "releases\%VERSION%" mkdir "releases\%VERSION%"
   /reference:"%REF%\System.Management.dll" ^
   /win32icon:Autorun.ico ^
   /win32manifest:app.manifest ^
-  AssemblyInfo.cs Program.cs MainForm.cs BenchmarkResults.cs BenchmarkEngine.cs SystemAnalysis.cs
+  AssemblyInfo.cs Program.cs MainForm.cs BenchmarkResults.cs BenchmarkEngine.cs GpuTest.cs SystemAnalysis.cs
 
 if %ERRORLEVEL% EQU 0 (
     echo.

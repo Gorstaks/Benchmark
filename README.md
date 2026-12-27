@@ -1,30 +1,15 @@
-# Gorstak Benchmark v0.0.5
+# Gorstak Benchmark
 
-> .NET Framework 4.8 WinForms system benchmark with integrated health analysis. Dark-themed GUI with pie charts, bottleneck detection, system event log scanning, and screenshot export. 413 KB, no runtime install needed.
+Run a set of Windows performance tests, check recent system errors and save a screenshot of the results. Use the same build and similar background load when comparing two runs.
 
----
+**Build from main for the new GPU test.** The published 0.0.5 executable times CPU math for its GPU score. The source here runs an integer workload on the first working OpenCL GPU, checks sample results and skips unavailable GPUs. Old and new scores cannot be compared. This measures compute throughput, not game frame rates.
 
-## Overview
+## What the numbers mean
 
-Comprehensive system performance testing with CPU, Memory, Disk, GPU, and Network benchmarks plus a system health analysis that scans Windows event logs for hardware errors, GPU crashes, WHEA issues, and reboot patterns.
-
-### Features
-
-- **CPU Benchmark** - Prime calculation (to 50K) + 1M math operations
-- **Memory Benchmark** - 10M element array + 100K random access
-- **Disk Benchmark** - 100 MB sequential R/W with WriteThrough (bypasses OS cache)
-- **GPU Benchmark** - 200x200 matrix multiplication + 100K trig operations
-- **Network Benchmark** - Latency (ping) + 10 MB download speed test (1 Gbit = 100%)
-- **Bottleneck Detection** - CPU vs GPU imbalance with severity rating
-- **System Health Analysis** - Scans event logs for:
-  - WHEA hardware errors (memory/PCIe)
-  - GPU driver crashes (nvlddmkm/TDR)
-  - Reboot frequency (last 24h)
-  - ACPI BIOS warnings
-  - Bluetooth adapter errors
-- **Screenshot Export** - Captures full results + system analysis as JPG/PNG
-
----
+- The CPU, memory and disk tests time specific operations. Cache state, power settings and background tasks affect the result.
+- The optional network test uses a ping and a download. It consumes data and depends on the remote endpoint.
+- Percentages compare results with the project's reference scores. They are neither hardware utilization nor a percentile among other PCs.
+- The optional event log view highlights recorded hardware errors, driver crashes and reboots. A recent error is a clue to investigate. An empty list cannot rule out a fault.
 
 ## Build & Run
 
@@ -34,23 +19,23 @@ Requires Windows 10/11 with .NET Framework 4.8 (built-in).
 build.bat
 ```
 
-Output: `releases\0.0.5\Benchmark.exe` (413 KB)
+Output: `releases\0.0.5\Benchmark.exe`
 
-Or just download from [Releases](https://github.com/Gorstaks/Benchmark/releases).
+Building overwrites the local executable at that path.
 
 ---
 
 ## Reference Scores
 
-Calibrated so a high-end system (Core Ultra 7 265KF / RTX 5070 / 32GB DDR5-7200 / 990 EVO Plus) scores ~100%.
+These are project-specific reference values. The GPU baseline is rounded from a local RTX 5070 run. The overall raw score averages unlike units and can be dominated by the CPU. Compare individual tests instead.
 
 | Component | Reference | Test Method |
 |-----------|-----------|-------------|
 | CPU | 36,000,000 | Primes to 50K + 1M sqrtx |
 | Memory | 2,030,000 | 10M array ops + 100K random access |
 | Disk | 3,600 | 100 MB sequential R/W (MB/s avg) |
-| GPU | 630,000 | 200x200 matrix multiply + 100K trig |
-| Network | 545 | Latency + download speed (1 Gbit = 100%) |
+| GPU | 1,900,000 | Millions of 32-bit xorshift steps per second, 12 timed dispatches after warm-up |
+| Network | 115 | Latency and download test |
 
 ---
 
@@ -61,7 +46,8 @@ Calibrated so a high-end system (Core Ultra 7 265KF / RTX 5070 / 32GB DDR5-7200 
 | `Program.cs` | Entry point |
 | `MainForm.cs` | WinForms GUI - dark theme, pie chart, system analysis card, screenshot |
 | `BenchmarkEngine.cs` | Async benchmark runner with WMI hardware detection |
-| `BenchmarkResults.cs` | Results model - scoring, bottleneck, HTML/JSON/text export |
+| `BenchmarkResults.cs` | Results model - scoring, HTML/JSON/text export |
+| [GpuTest.cs](GpuTest.cs) | OpenCL kernel, timing and result checks |
 | `SystemAnalysis.cs` | Event log scanner - WHEA, GPU crashes, reboots, ACPI, health rating |
 | `build.bat` | Build script (csc.exe, .NET Framework 4.8) |
 
@@ -83,7 +69,7 @@ Provided "AS IS" without warranties of any kind.
 - **Dependencies:** Windows and the .NET Framework 4.8 compiler (`csc.exe`); no third-party package restore is required.
 - **Version:** update the `VERSION` value in `build.bat`.
 - **Build:** run `build.bat` from the repository root; the executable is emitted under `releases\<version>`.
-- **Publish manually:** authenticate `gh` with `gh auth login`, then run `gh release create v<VERSION> <path-to-Benchmark.exe> --title "Benchmark <VERSION>" --generate-notes`; alternatively create the tag/release in GitHub and upload the executable. Pushing code does not build or publish a release.
+- **Publish manually:** authenticate `gh` with `gh auth login`, then run `gh release create v<VERSION> <path-to-Benchmark.exe> --title "Benchmark <VERSION>" --generate-notes`; alternatively create the tag/release in GitHub and upload the executable. Check workflow triggers before publishing manually.
 
 ## Code signing policy
 
