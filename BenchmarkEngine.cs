@@ -283,8 +283,6 @@ namespace GorstakBenchmark
                 "https://speedtest.tele2.net/10MB.zip",
                 "https://ipv4.download.thinkbroadband.com/10MB.zip"
             };
-            // .NET Framework 4.x may default to old TLS versions; request TLS 1.2.
-            try { ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; } catch { }
 
             foreach (var url in urls)
             {

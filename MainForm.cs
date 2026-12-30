@@ -65,7 +65,7 @@ namespace GorstakBenchmark
 
         private void InitializeComponent()
         {
-            Text = "Gorstak Benchmark v0.0.6";
+            Text = "Gorstak Benchmark v0.0.7";
             Size = new Size(600, 720);
             MinimumSize = new Size(580, 500);
             try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }

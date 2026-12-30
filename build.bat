@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 
-set "VERSION=0.0.6"
+set "VERSION=0.0.7"
 set "CSC=%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 set "REF=%ProgramFiles(x86)%\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8"
 if not exist "%REF%\mscorlib.dll" set "REF=%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319"
