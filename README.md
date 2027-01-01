@@ -6,17 +6,29 @@ Run a set of Windows performance tests, check recent system errors and save a sc
 
 ## Install
 
-Download the latest version from [GitHub Releases](https://github.com/Gorstaks/Benchmark/releases/latest), or install it with a package manager.
+Download the latest version from [GitHub Releases](https://github.com/Gorstaks/Benchmark/releases/latest).
+
+Choose one installation method in PowerShell. Add the Gorstaks bucket once per Windows account, then run the install command.
+
+**WinGet**
 
 ```powershell
-# Scoop
+winget install --id Gorstaks.Benchmark --exact --source winget
+```
+
+**Scoop**
+
+```powershell
 scoop bucket add gorstaks https://github.com/Gorstaks/scoop-bucket
 scoop install gorstaks/benchmark
 ```
 
-The Scoop command is `gorstak-benchmark`.
+Use the same manager for updates.
 
-Update with `scoop update gorstaks/benchmark`.
+- `winget upgrade --id Gorstaks.Benchmark --exact --source winget`
+- `scoop update gorstaks/benchmark`
+
+The Scoop command is `gorstak-benchmark`.
 
 ## What the numbers mean
 
